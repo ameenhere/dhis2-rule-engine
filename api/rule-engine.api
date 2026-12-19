@@ -502,12 +502,15 @@ public final class org/hisp/dhis/rules/models/RuleEvaluationError {
 
 public final class org/hisp/dhis/rules/models/RuleEvent : java/lang/Comparable {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEventStatus;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleLocalDate;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEventStatus;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleLocalDate;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEventStatus;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleLocalDate;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun compareTo (Ljava/lang/Object;)I
 	public fun compareTo (Lorg/hisp/dhis/rules/models/RuleEvent;)I
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/lang/String;
 	public final fun component11 ()Ljava/lang/String;
 	public final fun component12 ()Ljava/util/List;
+	public final fun component13 ()Ljava/util/List;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Lorg/hisp/dhis/rules/models/RuleEventStatus;
@@ -516,8 +519,8 @@ public final class org/hisp/dhis/rules/models/RuleEvent : java/lang/Comparable {
 	public final fun component7 ()Lorg/hisp/dhis/rules/models/RuleInstant;
 	public final fun component8 ()Lorg/hisp/dhis/rules/models/RuleLocalDate;
 	public final fun component9 ()Lorg/hisp/dhis/rules/models/RuleLocalDate;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEventStatus;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleLocalDate;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lorg/hisp/dhis/rules/models/RuleEvent;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/models/RuleEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEventStatus;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleLocalDate;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lorg/hisp/dhis/rules/models/RuleEvent;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEventStatus;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleLocalDate;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lorg/hisp/dhis/rules/models/RuleEvent;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/models/RuleEvent;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEventStatus;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleInstant;Lorg/hisp/dhis/rules/models/RuleLocalDate;Lorg/hisp/dhis/rules/models/RuleLocalDate;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lorg/hisp/dhis/rules/models/RuleEvent;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCompletedDate ()Lorg/hisp/dhis/rules/models/RuleLocalDate;
 	public final fun getCreatedAtClientDate ()Lorg/hisp/dhis/rules/models/RuleInstant;
@@ -531,6 +534,7 @@ public final class org/hisp/dhis/rules/models/RuleEvent : java/lang/Comparable {
 	public final fun getProgramStage ()Ljava/lang/String;
 	public final fun getProgramStageName ()Ljava/lang/String;
 	public final fun getStatus ()Lorg/hisp/dhis/rules/models/RuleEventStatus;
+	public final fun getStoredDataValues ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

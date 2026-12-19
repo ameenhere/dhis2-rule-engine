@@ -70,6 +70,39 @@ internal class RuleVariableValueMapBuilder {
         return valueMap
     }
 
+    /**
+     * Builds the values `d2:storedValue` and `d2:hasStoredValue` read while [ruleEvent] (or, when
+     * null, the enrollment) is evaluated: for every variable backed by a data element, the value
+     * of that data element in the stored copy of the evaluated event. Variables without a backing
+     * data element (attributes, calculated values) are left out, so reading their stored value is
+     * an error. Without a stored copy (a create, the enrollment pass, or a caller that does not
+     * provide one) every included variable has no value.
+     */
+    fun buildStored(
+        ruleVariables: List<RuleVariable>,
+        ruleEvent: RuleEvent?,
+    ): Map<String, VariableValue> {
+        val storedValues = ruleEvent?.storedDataValues.orEmpty().associateBy({ it.dataElement }, { it.value })
+        return ruleVariables
+            .filter { it.hasStoredValue() }
+            .associateBy({ it.name }, { variable ->
+                val value = storedValues[variable.field]
+                val optionValue = if (value == null || variable.useCodeForOptionSet) value else variable.getOptionName(value)
+                RuleVariableValue(
+                    variable.fieldType,
+                    optionValue,
+                    optionValue?.let { listOf(it) } ?: listOf(),
+                    ruleEvent?.eventDate?.toString(),
+                ).toVariableValue()
+            })
+    }
+
+    private fun RuleVariable.hasStoredValue(): Boolean =
+        this is RuleVariableCurrentEvent ||
+            this is RuleVariableNewestEvent ||
+            this is RuleVariableNewestStageEvent ||
+            this is RuleVariablePreviousEvent
+
     private fun buildCurrentEnrollmentValues(ruleEnrollment: RuleEnrollment): Map<String, RuleAttributeValue> =
         ruleEnrollment.attributeValues.associateBy {
             it.trackedEntityAttribute
