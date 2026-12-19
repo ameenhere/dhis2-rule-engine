@@ -25,9 +25,10 @@ internal class RuleConditionEvaluator(
         rules: List<Rule>,
         attributeType: AttributeType,
         hasEnrollmentPass: Boolean = false,
+        storedValueMap: Map<String, VariableValue> = emptyMap(),
     ): List<RuleEffect> {
         val ruleEvaluationResults =
-            getRuleEvaluationResults(targetType, targetUid, valueMap, supplementaryMap, rules, attributeType, hasEnrollmentPass)
+            getRuleEvaluationResults(targetType, targetUid, valueMap, supplementaryMap, rules, attributeType, hasEnrollmentPass, storedValueMap)
         return ruleEvaluationResults
             .flatMap { result -> result.ruleEffects }
     }
@@ -45,6 +46,7 @@ internal class RuleConditionEvaluator(
         rules: List<Rule>,
         attributeType: AttributeType,
         includeErrorEffects: Boolean = false,
+        storedValueMap: Map<String, VariableValue> = emptyMap(),
     ): List<RuleEffect> {
         val ruleEvaluationResults =
             getRuleEvaluationResults(
@@ -54,6 +56,7 @@ internal class RuleConditionEvaluator(
                 supplementaryMap,
                 rules,
                 attributeType,
+                storedValueMap = storedValueMap,
             )
         return ruleEvaluationResults
             .flatMap { result -> result.ruleEffects }
@@ -65,6 +68,9 @@ internal class RuleConditionEvaluator(
      * the enrollment, which owns the effects for assignments to attribute-backed variables;
      * when it does not (single-target evaluation, executions without an enrollment), the
      * event pass emits them instead.
+     *
+     * [storedValueMap] holds the values `d2:storedValue` and `d2:hasStoredValue` read (see
+     * [RuleVariableValueMapBuilder.buildStored]).
      */
     fun getRuleEvaluationResults(
         targetType: TrackerObjectType,
@@ -74,6 +80,7 @@ internal class RuleConditionEvaluator(
         rules: List<Rule>,
         attributeType: AttributeType,
         hasEnrollmentPass: Boolean = false,
+        storedValueMap: Map<String, VariableValue> = emptyMap(),
     ): List<RuleEvaluationResult> {
         val ruleEvaluationResults: MutableList<RuleEvaluationResult> = ArrayList()
         for (rule in rules) {
@@ -84,6 +91,7 @@ internal class RuleConditionEvaluator(
                         rule.conditionExpression,
                         valueMap,
                         supplementaryMap,
+                        storedValueMap,
                     ).toBoolean()
                 ) {
                     for (action in if (attributeType == AttributeType.DATA_ELEMENT) rule.actionsForDataElement else rule.actionsForEnrollment) {
@@ -105,7 +113,7 @@ internal class RuleConditionEvaluator(
                                                 " visible to subsequent rules but no effect is emitted",
                                         )
                                     }
-                                    val data = processRuleAction(rule, action, valueMap, supplementaryMap)
+                                    val data = processRuleAction(rule, action, valueMap, supplementaryMap, storedValueMap)
                                     updateValueMap(
                                         target.name,
                                         VariableValue(ValueType.STRING, data, listOf(), null),
@@ -116,7 +124,7 @@ internal class RuleConditionEvaluator(
                                         ?.let { ruleEffects.add(it) }
                                 }
                                 is AssignTarget.Invalid -> throw RuleConfigurationException(target.reason)
-                                is AssignTarget.Field, null -> ruleEffects.add(create(rule, action, valueMap, supplementaryMap))
+                                is AssignTarget.Field, null -> ruleEffects.add(create(rule, action, valueMap, supplementaryMap, storedValueMap))
                             }
                         } catch (e: Exception) {
                             // the error effect takes the place of the failed action's effect
@@ -186,6 +194,7 @@ internal class RuleConditionEvaluator(
         expressionResult: Result<Expression?>,
         valueMap: Map<String, VariableValue>,
         supplementaryMap: Map<String, List<String>>,
+        storedValueMap: Map<String, VariableValue>,
     ): String? {
         val expression = expressionResult.getOrThrow() ?: return ""
         val build =
@@ -195,6 +204,7 @@ internal class RuleConditionEvaluator(
                 supplementaryMap,
                 emptyMap(),
                 emptyMap(),
+                storedValueMap,
             )
         return convertInteger(
             expression.evaluate({ name: String ->
@@ -268,9 +278,10 @@ internal class RuleConditionEvaluator(
         ruleAction: RuleAction,
         valueMap: MutableMap<String, VariableValue>,
         supplementaryMap: Map<String, List<String>>,
+        storedValueMap: Map<String, VariableValue>,
     ): RuleEffect {
         if (ruleAction.type == RuleAction.ASSIGN) {
-            val data = processRuleAction(rule, ruleAction, valueMap, supplementaryMap)
+            val data = processRuleAction(rule, ruleAction, valueMap, supplementaryMap, storedValueMap)
             updateValueMap(ruleAction.field()!!, VariableValue(ValueType.STRING, data, listOf(), null), valueMap)
             return if (data.isNullOrEmpty()) {
                 RuleEffect(rule.uid, ruleAction, null)
@@ -285,6 +296,7 @@ internal class RuleConditionEvaluator(
                     ruleAction,
                     valueMap,
                     supplementaryMap,
+                    storedValueMap,
                 )
             } else {
                 ""
@@ -301,11 +313,13 @@ internal class RuleConditionEvaluator(
         ruleAction: RuleAction,
         valueMap: MutableMap<String, VariableValue>,
         supplementaryMap: Map<String, List<String>>,
+        storedValueMap: Map<String, VariableValue>,
     ): String? {
         val data = process(
             ruleAction.dataExpression,
             valueMap,
             supplementaryMap,
+            storedValueMap,
         )
         log.fine(
             "Action " + ruleAction.type +

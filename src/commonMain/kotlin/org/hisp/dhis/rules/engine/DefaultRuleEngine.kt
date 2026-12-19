@@ -37,6 +37,7 @@ internal class DefaultRuleEngine : RuleEngine {
             filterRules(executionContext.rules, target).sorted(),
             AttributeType.DATA_ELEMENT,
             executionContext.includeErrorEffects,
+            RuleVariableValueMapBuilder().buildStored(executionContext.ruleVariables, target),
         )
     }
 
@@ -61,6 +62,7 @@ internal class DefaultRuleEngine : RuleEngine {
             filterRules(executionContext.rules).sorted(),
             AttributeType.TRACKED_ENTITY_ATTRIBUTE,
             executionContext.includeErrorEffects,
+            RuleVariableValueMapBuilder().buildStored(executionContext.ruleVariables, null),
         )
     }
 

@@ -13,6 +13,7 @@ internal class RuleEngineMultipleExecution {
     ): List<RuleEffects> {
         val supplementaryMap = RuleConditionEvaluator.convertSupplementaryData(ruleSupplementaryData)
         val evaluator = RuleConditionEvaluator(ruleVariables)
+        val storedValueBuilder = RuleVariableValueMapBuilder()
         val hasEnrollmentPass = ruleVariableValueMap.enrollmentMap.isNotEmpty()
         val ruleEffects: MutableList<RuleEffects> = ArrayList()
         val enrollmentRules: List<Rule> = filterRules(rules).sorted()
@@ -29,6 +30,7 @@ internal class RuleEngineMultipleExecution {
                     supplementaryMap,
                     enrollmentRules,
                     AttributeType.TRACKED_ENTITY_ATTRIBUTE,
+                    storedValueMap = storedValueBuilder.buildStored(ruleVariables, null),
                 )
             ruleEffects.add(
                 RuleEffects(
@@ -52,6 +54,7 @@ internal class RuleEngineMultipleExecution {
                         eventRules,
                         AttributeType.DATA_ELEMENT,
                         hasEnrollmentPass,
+                        storedValueBuilder.buildStored(ruleVariables, event),
                     ),
                 ),
             )
